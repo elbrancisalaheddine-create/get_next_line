@@ -12,7 +12,23 @@
 
 #include "get_next_line.h"
 
-static char	*read_from_fd(int fd, char *str, char *buffer)
+static char	*append_buffer(char **str, char *buffer)
+{
+	char	*temp;
+
+	if (!*str)
+	{
+		*str = ft_strdup("");
+		if (!*str)
+			return (NULL);
+	}
+	temp = ft_strjoin(*str, buffer);
+	free(*str);
+	*str = NULL;
+	return (temp);
+}
+
+static char	*read_from_fd(int fd, char **str, char *buffer)
 {
 	ssize_t	nbytes;
 	char	*temp;
@@ -21,29 +37,26 @@ static char	*read_from_fd(int fd, char *str, char *buffer)
 	while (nbytes > 0)
 	{
 		buffer[nbytes] = '\0';
-		if (!str)
-			str = ft_strdup("");
-		temp = ft_strjoin(str, buffer);
-		free(str);
+		temp = append_buffer(str, buffer);
 		if (!temp)
 			return (NULL);
-		str = temp;
-		if (ft_strchr(str, '\n'))
+		*str = temp;
+		if (ft_strchr(*str, '\n'))
 			break ;
 		nbytes = read(fd, buffer, BUFFER_SIZE);
 	}
 	if (nbytes < 0)
 	{
-		free(str);
-		str = NULL;
+		free(*str);
+		*str = NULL;
 		return (NULL);
 	}
-	return (str);
+	return (*str);
 }
 
 static char	*l9a_newline(char *line)
 {
-	int		i;
+	size_t	i;
 	char	*remainder;
 
 	i = 0;
@@ -71,15 +84,15 @@ char	*get_next_line(int fd)
 		return (NULL);
 	buffer = (char *)malloc((size_t)BUFFER_SIZE + 1);
 	if (!buffer)
-		return (NULL);
-	line = read_from_fd(fd, str, buffer);
-	free(buffer);
-	if (!line)
 	{
 		free(str);
 		str = NULL;
 		return (NULL);
 	}
+	line = read_from_fd(fd, &str, buffer);
+	free(buffer);
+	if (!line)
+		return (NULL);
 	str = l9a_newline(line);
 	return (line);
 }
