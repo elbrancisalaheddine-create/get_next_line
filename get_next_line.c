@@ -6,7 +6,7 @@
 /*   By: sel-bran <sel-bran@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/26 15:12:34 by sel-bran          #+#    #+#             */
-/*   Updated: 2026/12/29 14:49:42 by sel-bran         ###   ########.fr       */
+/*   Updated: 2026/12/29 19:04:55 by sel-bran         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,7 @@ static char	*read_from_fd(int fd, char **str, char *buffer)
 	return (*str);
 }
 
-static char	*l9a_newline(char *line)
+static char	*fnl(char *line)
 {
 	size_t	i;
 	char	*remainder;
@@ -84,15 +84,15 @@ char	*get_next_line(int fd)
 		return (NULL);
 	buffer = (char *)malloc((size_t)BUFFER_SIZE + 1);
 	if (!buffer)
+		return (NULL);
+	line = read_from_fd(fd, str, buffer);
+	free(buffer);
+	if (!line)
 	{
 		free(str);
 		str = NULL;
 		return (NULL);
 	}
-	line = read_from_fd(fd, &str, buffer);
-	free(buffer);
-	if (!line)
-		return (NULL);
-	str = l9a_newline(line);
+	str = fnl(line);
 	return (line);
 }
