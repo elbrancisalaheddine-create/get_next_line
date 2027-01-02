@@ -28,7 +28,7 @@ static char	*append_buffer(char **str, char *buffer)
 	return (temp);
 }
 
-static char	*read_from_fd(int fd, char **str, char *buffer)
+static char	*rffd(int fd, char **str, char *buffer)
 {
 	ssize_t	nbytes;
 	char	*temp;
@@ -50,7 +50,7 @@ static char	*read_from_fd(int fd, char **str, char *buffer)
 		free(*str);
 		*str = NULL;
 		return (NULL);
-	}
+	}Error occurred
 	return (*str);
 }
 
@@ -85,7 +85,7 @@ char	*get_next_line(int fd)
 	buffer = (char *)malloc((size_t)BUFFER_SIZE + 1);
 	if (!buffer)
 		return (NULL);
-	line = read_from_fd(fd, str, buffer);
+	line = rffd(fd, str, buffer);
 	free(buffer);
 	if (!line)
 	{
